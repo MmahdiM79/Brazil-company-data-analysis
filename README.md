@@ -16,5 +16,5 @@ Run `make help` to list the available commands.
 
 ## Project materials
 
-- [Project brief](Project%20Description/project-brief.html) — the original assignment in Persian. Open the file in a browser to read it.
-- [Raw data](Project%20Description/data/) — eleven CSV files covering orders and the seller acquisition funnel.
+- [Project brief](project_description/project-brief.html) — the original assignment in Persian. Open the file in a browser to read it.
+- [Raw data](project_description/data/) — eleven CSV files covering orders and the seller acquisition funnel.
