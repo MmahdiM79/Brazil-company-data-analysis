@@ -2,6 +2,12 @@
 
 SQLite gives the project a single portable database that can be built and queried locally without running a database server. The loader uses Python's standard library. The warehouse uses a set of stars with shared dimensions so orders, line items, payments, reviews, and seller acquisition can be analyzed at their own grains. The SQL definitions are in [the core schema](../../database/schema.sql) and [the enrichment schema](../../database/enrichment_schema.sql).
 
+## Order-item star at a glance
+
+![Six dimensions radiate from fact_order_item. Geography links through buyer and seller keys. Date links through purchase and shipping-limit keys.](order_item_star.svg)
+
+Each spoke connects `fact_order_item` to one of its six dimensions. The labels show the foreign keys on the item fact. Other facts have their own grains and reuse dimensions such as order, customer, and date. The detailed diagrams below show those relationships.
+
 ## Grain and relationships
 
 | Fact | Row grain and primary key | Dimension links |
