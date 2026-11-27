@@ -18,3 +18,25 @@ Run `make help` to list the available commands.
 
 - [Project brief](project_description/project-brief.html) — the original assignment in Persian. Open the file in a browser to read it.
 - [Raw data](project_description/data/) — eleven CSV files covering orders and the seller acquisition funnel.
+
+## SQLite warehouse
+
+Run these commands from the repository root to build and verify `database/olist.sqlite`. The build uses the checked-in source files and works offline after setup. It replaces the previous database after validation succeeds.
+
+```bash
+make build-db
+make check-db
+```
+
+Use `make fetch-enrichment` to refresh the IBGE snapshot from its official API. This command requires internet access and `curl`. [Municipal GDP, SIDRA table 5938, variable 37](https://sidra.ibge.gov.br/tabela/5938) · [Estimated population, SIDRA table 6579, variable 9324](https://sidra.ibge.gov.br/tabela/6579)
+
+The national holiday calendar covers 2016–2018. Its scope is the days marked as national holidays in the federal calendars. Dates outside that coverage have a NULL holiday flag. [2016 federal calendar](https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0000359629-ALPDF%2F2018) · [2017 federal calendar](https://www.gov.br/servidor/pt-br/arquivos/161129_port_369_feriados_2017.pdf) · [2018 federal calendar](https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0000359052-ALPDF%2F2018)
+
+### Querying the warehouse
+
+- Use `order_summary` for one row per order and totals that avoid multiplication across items, payments, and reviews. Payment totals reflect observed payments. A voucher is a payment type in Olist. The source has no separate promotion code field.
+- Use `fact_order_item` for item prices, freight, and approximate straight-line distances between ZIP-prefix coordinates. The calculation uses the median latitude and longitude of distinct in-bounds observations for each ZIP prefix and state. Missing coordinates produce NULL distances.
+- Use `dim_customer.customer_unique_id` to group purchases by customer, and `fact_review` for the original Portuguese review text, score, and timestamps. Select only fields available at the intended prediction time when constructing ML features.
+- Use `fact_seller_lead` for one row per qualified lead. `won_at` records observed conversions. Sellers absent from the marketplace file are retained with `dim_seller.is_marketplace_seller = 0`.
+- Use `fact_municipality_year` for nominal GDP in thousands of BRL and estimated population. Join using the official municipality code and the intended reference year. Municipality links use a unique normalized city name and state. For historical predictions, check the publication date before using annual values as features.
+- Use `load_audit` for source counts, excluded coordinates, duplicate observations, and missing matches, and `load_issue` for flagged dates. Order, item, review, and deal timestamps preserve the timezone-free local values supplied in the CSVs. The source files in `project_description/data/` are retained as downloaded.
