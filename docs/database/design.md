@@ -18,6 +18,67 @@ SQLite gives the project a single portable database that can be built and querie
 
 The product dimension holds both the Portuguese category and its English translation when available. The full lookup is retained in `product_category_translation`. Won deals can reference sellers absent from the marketplace CSV. These sellers remain in `dim_seller` with `is_marketplace_seller = 0` and unknown geography and municipality.
 
+### Orders and line items
+
+```mermaid
+erDiagram
+    direction LR
+
+    dim_order ||--o| fact_order : order_id
+    dim_order ||--o{ fact_order_item : order_id
+
+    dim_customer ||..o{ fact_order : customer_id
+    dim_customer ||..o{ fact_order_item : customer_id
+
+    dim_product ||..o{ fact_order_item : product_id
+    dim_seller ||..o{ fact_order_item : seller_id
+    dim_geography ||..o{ fact_order : geography_id
+    dim_geography ||..o{ fact_order_item : "buyer and seller geography"
+    dim_date ||..o{ fact_order : "order dates"
+    dim_date ||..o{ fact_order_item : "purchase and shipping dates"
+```
+
+The crow's-foot markers show the cardinality for each foreign key. Solid lines show keys that also form part or all of the child primary key. Grouped edges stand for separate roles in the same dimension.
+
+- Both `customer_geography_id` and `seller_geography_id` are required on an item.
+- `purchase_date` is required on all four facts. `shipping_limit_date` on items and `creation_date` on reviews are also required. These date keys come from required source values.
+- The grouped date edges also cover the optional `approval_date`, `carrier_date`, `delivery_date`, and `estimated_delivery_date` on orders and `answer_date` on reviews. When present, each points to one calendar row.
+
+### Payments and reviews
+
+```mermaid
+erDiagram
+    direction LR
+
+    dim_order ||--o{ fact_payment : order_id
+    dim_order ||--o{ fact_review : order_id
+    dim_customer ||..o{ fact_payment : customer_id
+    dim_customer ||..o{ fact_review : customer_id
+    dim_date ||..o{ fact_payment : purchase_date
+    dim_date ||..o{ fact_review : "purchase and review dates"
+```
+
+### Geography, seller acquisition, and enrichment
+
+```mermaid
+erDiagram
+    direction LR
+
+    dim_geography ||..o{ dim_customer : geography_id
+    dim_geography |o..o{ dim_seller : geography_id
+    dim_geography ||--o{ fact_geolocation_observation : geography_id
+
+    dim_municipality |o..o{ dim_customer : municipality_code
+    dim_municipality |o..o{ dim_seller : municipality_code
+    dim_municipality ||--o{ fact_municipality_year : municipality_code
+    dim_date ||..o{ fact_municipality_year : reference_date
+
+    dim_seller |o..o{ fact_seller_lead : seller_id
+    dim_date ||..o{ fact_seller_lead : "contact and win dates"
+```
+
+On leads, `first_contact_date` is required. `win_date` and `seller_id` are present when a deal has a recorded win. The annual indicator's `reference_date` is generated from the required `reference_year`. The diagrams show foreign-key relationships. The category translation lookup, audit tables, and `order_summary` view are documented in the surrounding sections.
+
 ## Types and cleaning
 
 - Times are stored as local, timezone-free ISO text with second precision. Date-only fields and date keys use `YYYY-MM-DD`. Date keys derived from a timestamp use its local calendar day. The calendar covers the full years spanned by the source events, including unusual timestamps retained for audit, and includes 2016–2018 for the enrichment.
