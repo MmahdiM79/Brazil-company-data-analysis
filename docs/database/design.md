@@ -1,0 +1,39 @@
+# SQLite warehouse design
+
+SQLite gives the project a single portable database that can be built and queried locally without running a database server. The loader uses Python's standard library. The warehouse uses a set of stars with shared dimensions so orders, line items, payments, reviews, and seller acquisition can be analyzed at their own grains. The SQL definitions are in [the core schema](../../database/schema.sql) and [the enrichment schema](../../database/enrichment_schema.sql).
+
+## Grain and relationships
+
+| Fact | Row grain and primary key | Dimension links |
+| --- | --- | --- |
+| `fact_order` | One order, `order_id` | Order, customer, customer geography, and dates for purchase, approval, carrier handoff, actual delivery, and estimated delivery |
+| `fact_order_item` | One numbered item within an order, `(order_id, item_number)` | Order, customer, product, seller, buyer and seller geography, purchase date, and shipping limit date |
+| `fact_payment` | One payment sequence within an order, `(order_id, payment_number)` | Order, customer, and purchase date. The source supplies no separate payment timestamp |
+| `fact_review` | One review within an order, `(order_id, review_id)` | Order, customer, purchase date, review creation date, and answer date |
+| `fact_seller_lead` | One qualified lead, `lead_id` | First contact date and, when a deal was won, seller and win date |
+| `fact_geolocation_observation` | One accepted coordinate and city combination, `(geography_id, latitude, longitude, city)` | Geography |
+| `fact_municipality_year` | One municipality in one reference year, `(municipality_code, reference_year)` | Municipality and January 1 of the reference year as a calendar key |
+
+`dim_order` uses `order_id` and holds the supplied order status. `dim_customer`, `dim_product`, and `dim_seller` use their Olist IDs. Use `customer_unique_id` to group purchases by returning customer. `customer_id` identifies the source customer record linked to an order. `dim_geography` uses an integer key with a unique ZIP prefix and state pair. The customer and seller dimensions link to geography and optionally to `dim_municipality` by official IBGE code. `dim_date` is shared across date roles and keyed by the calendar date.
+
+The product dimension holds both the Portuguese category and its English translation when available. The full lookup is retained in `product_category_translation`. Won deals can reference sellers absent from the marketplace CSV. These sellers remain in `dim_seller` with `is_marketplace_seller = 0` and unknown geography and municipality.
+
+## Types and cleaning
+
+- Times are stored as local, timezone-free ISO text with second precision. Date-only fields and date keys use `YYYY-MM-DD`. Date keys derived from a timestamp use its local calendar day. The calendar covers the full years spanned by the source events, including unusual timestamps retained for audit, and includes 2016–2018 for the enrichment.
+- Item prices, freight, payment amounts, and declared monthly revenue are stored as integer cents. The loader uses decimal parsing and requires amounts expressible in whole cents. The separate GDP fact retains the source unit of thousands of Brazilian reais. ZIP prefixes remain five-character text to preserve leading zeroes.
+- The CSV reader maps empty and whitespace-only fields to SQL `NULL` before loading. The geography observation key uses an empty string when the source city is absent. Missing translations, distances, municipality matches, and optional timestamps remain unknown. When an order has no related rows, `order_summary` returns zero for the related counts and `NULL` for absent sums, scores, or payment indicators.
+- Coordinate exclusions and chronology anomalies are traceable in `load_issue`. Its source record number is one-based and counts CSV data records after the header. Full timestamps are compared for approval, carrier handoff, and delivery versus purchase, and for delivery versus handoff. Estimated delivery and first contact use calendar-day precision. Unusual shipping-limit years and wins earlier than first contact are recorded. The original event values remain available for inspection.
+- The loader removes duplicate accepted geography observations. `load_audit` records row counts, exclusions, duplicate observations, and missing or ambiguous matches. Raw CSVs remain under `project_description/data/`.
+
+## Safe aggregation and feature use
+
+`order_summary` aggregates items, payments, and reviews independently by `order_id` before joining them to orders. Joining the three detail facts directly on `order_id` multiplies rows and inflates sums. Use the item fact for seller or product totals. Aggregate other facts to a shared grain before combining them.
+
+`is_late_delivery` applies to orders marked delivered with a known estimate on or after the purchase day and a valid purchase-to-delivery timeline. A recorded carrier handoff must fall between purchase and delivery. The flag compares local calendar days, so delivery later in the day on the estimated date is on time. Orders outside this population have a `NULL` flag.
+
+`has_voucher_payment` reflects the observed Olist payment type. The source has no separate promotion-code field. Payment, item-price, and freight totals are separate measures. `distance_km` is a straight-line distance between representative ZIP-prefix coordinates, so it does not measure the actual route or exact addresses. The [enrichment guide](enrichment.md) describes the boundary filter, representative-point fallback, and coverage.
+
+For customer modeling, group order history by `customer_unique_id` and restrict it to what was observable at the prediction time. For review modeling, `fact_review` retains the Portuguese text, score, and timestamps at review grain. Use the score as a label when appropriate. Delivery outcomes, reviews, won-deal fields, and annual municipal indicators may become available after prediction time. Apply an explicit cutoff and use the indicator publication date or vintage before including it as a feature.
+
+`make build-db` loads a temporary SQLite file with foreign keys enabled and replaces `database/olist.sqlite` only after validation. `make check-db` opens the result read-only and checks SQLite integrity, foreign keys, source row counts, monetary reconciliation, municipality-year records, and holidays.
