@@ -6,3 +6,15 @@ dependencies = []
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.1",
+]
+
+[tool.ruff]
+target-version = "py314"
+src = ["database"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
