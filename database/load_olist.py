@@ -147,7 +147,7 @@ class OlistLoader:
             geo_id = get_id(row["customer_zip_code_prefix"], row["customer_state"])
             customer_geographies[row["customer_id"]] = geo_id
             self.db.execute(
-                "INSERT INTO dim_customer VALUES (?, ?, ?, ?)",
+                "INSERT INTO dim_customer (customer_id, customer_unique_id, geography_id, city) VALUES (?, ?, ?, ?)",
                 (row["customer_id"], row["customer_unique_id"], geo_id, row["customer_city"].strip()),
             )
         seller_geographies = {}
@@ -155,7 +155,7 @@ class OlistLoader:
             geo_id = get_id(row["seller_zip_code_prefix"], row["seller_state"])
             seller_geographies[row["seller_id"]] = geo_id
             self.db.execute(
-                "INSERT INTO dim_seller VALUES (?, ?, ?, 1)",
+                "INSERT INTO dim_seller (seller_id, geography_id, city, is_marketplace_seller) VALUES (?, ?, ?, 1)",
                 (row["seller_id"], geo_id, row["seller_city"].strip()),
             )
 
