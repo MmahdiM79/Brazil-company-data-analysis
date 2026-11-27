@@ -186,8 +186,11 @@ WITH item_totals AS (
 )
 SELECT o.order_id, d.order_status, o.customer_id, c.customer_unique_id, o.purchase_date,
        o.purchased_at, o.estimated_delivery_at, o.delivered_at,
-       CASE WHEN o.delivery_date >= o.purchase_date
+       CASE WHEN d.order_status = 'delivered'
+                   AND o.delivered_at >= o.purchased_at
                    AND o.estimated_delivery_date >= o.purchase_date
+                   AND (o.handed_to_carrier_at IS NULL
+                        OR o.handed_to_carrier_at BETWEEN o.purchased_at AND o.delivered_at)
             THEN o.delivery_date > o.estimated_delivery_date
        END AS is_late_delivery,
        coalesce(i.item_count, 0) AS item_count, i.item_price_cents, i.freight_cents,

@@ -93,10 +93,10 @@ class OlistLoader:
             self.counts[source, "source_rows"] += 1
             yield row
 
-    def issue(self, source, field, original_value, issue_type):
-        self.issues.append(
-            (source, self.counts[source, "source_rows"], field, original_value, issue_type)
-        )
+    def issue(self, source, field, original_value, issue_type, source_record=None):
+        if source_record is None:
+            source_record = self.counts[source, "source_rows"]
+        self.issues.append((source, source_record, field, original_value, issue_type))
         self.counts[source, issue_type] += 1
 
     @staticmethod
@@ -229,9 +229,16 @@ class OlistLoader:
             purchased_at = timestamps[0]
             purchase_date = purchased_at[:10]
             self.purchase_years.add(int(purchase_date[:4]))
-            for field, timestamp in zip(ORDER_TIMESTAMPS[1:], timestamps[1:]):
-                if timestamp is not None and timestamp[:10] < purchase_date:
-                    self.issue("orders", field, row[field], "date_before_purchase")
+            approved_at, carrier_at, delivered_at, estimated_at = timestamps[1:]
+            for field, timestamp in zip(ORDER_TIMESTAMPS[1:4], (approved_at, carrier_at, delivered_at)):
+                if timestamp is not None and timestamp < purchased_at:
+                    self.issue("orders", field, row[field], "timestamp_before_purchase")
+            if estimated_at is not None and estimated_at[:10] < purchase_date:
+                field = "order_estimated_delivery_date"
+                self.issue("orders", field, row[field], "date_before_purchase")
+            if delivered_at is not None and carrier_at is not None and delivered_at < carrier_at:
+                field = "order_delivered_customer_date"
+                self.issue("orders", field, row[field], "delivery_before_carrier")
 
             self.db.execute("INSERT INTO dim_order VALUES (?, ?)", (order_id, row["order_status"]))
             self.db.execute(
@@ -297,10 +304,10 @@ class OlistLoader:
             lead_id = row["mql_id"]
             if lead_id in deals:
                 raise ValueError(f"Duplicate closed deal for lead {lead_id}")
-            deals[lead_id] = row
+            deals[lead_id] = (row, self.counts["closed_deals", "source_rows"])
         for lead in self.rows("marketing_qualified_leads"):
             lead_id = lead["mql_id"]
-            deal = deals.pop(lead_id, {})
+            deal, deal_record = deals.pop(lead_id, ({}, None))
             seller_id = deal.get("seller_id")
             if seller_id is not None and seller_id not in marketplace_sellers:
                 self.counts["closed_deals", "seller_absent_from_marketplace"] += 1
@@ -309,7 +316,13 @@ class OlistLoader:
                     "ON CONFLICT (seller_id) DO NOTHING",
                     (seller_id,),
                 )
-            first_contact = date.fromisoformat(lead["first_contact_date"])
+            first_contact = date.fromisoformat(lead["first_contact_date"]).isoformat()
+            won_at = self.timestamp(deal.get("won_date"))
+            if won_at is not None and won_at[:10] < first_contact:
+                self.issue(
+                    "closed_deals", "won_date", deal["won_date"], "win_before_first_contact",
+                    source_record=deal_record,
+                )
             self.db.execute(
                 "INSERT INTO fact_seller_lead (lead_id, first_contact_date, landing_page_id, "
                 "origin, seller_id, sales_development_rep_id, sales_rep_id, won_at, "
@@ -317,9 +330,9 @@ class OlistLoader:
                 "average_stock_range, business_type, declared_catalog_size, "
                 "declared_monthly_revenue_cents) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
-                    lead_id, first_contact.isoformat(), lead["landing_page_id"], lead["origin"],
+                    lead_id, first_contact, lead["landing_page_id"], lead["origin"],
                     seller_id, deal.get("sdr_id"), deal.get("sr_id"),
-                    self.timestamp(deal.get("won_date")), deal.get("business_segment"),
+                    won_at, deal.get("business_segment"),
                     deal.get("lead_type"), deal.get("lead_behaviour_profile"),
                     boolean(deal.get("has_company")), boolean(deal.get("has_gtin")),
                     deal.get("average_stock"), deal.get("business_type"),
