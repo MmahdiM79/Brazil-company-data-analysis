@@ -2,9 +2,12 @@ import csv
 from collections import Counter
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from functools import lru_cache
 from itertools import groupby
 from math import asin, cos, radians, sin, sqrt
 from statistics import median
+
+from state_boundaries import StateBoundaries
 
 
 SOURCES = {
@@ -107,6 +110,7 @@ class OlistLoader:
 
     def load_geography(self, customers, sellers):
         geography_ids = {}
+        is_in_state = lru_cache(maxsize=65536)(StateBoundaries().contains)
 
         def get_id(zip_code, state):
             key = geography_key(zip_code, state)
@@ -122,11 +126,19 @@ class OlistLoader:
 
         def observations():
             for row in self.rows("geolocation"):
-                lat = float(row["geolocation_lat"] or "nan")
-                lon = float(row["geolocation_lng"] or "nan")
-                geo_id = get_id(row["geolocation_zip_code_prefix"], row["geolocation_state"])
-                if not (-34 <= lat <= 6 and -74 <= lon <= -28):
-                    self.counts["geolocation", "excluded_coordinates"] += 1
+                raw_lat, raw_lon = row["geolocation_lat"], row["geolocation_lng"]
+                state = row["geolocation_state"].strip().upper()
+                geo_id = get_id(row["geolocation_zip_code_prefix"], state)
+                try:
+                    lat = float(raw_lat or "nan")
+                    lon = float(raw_lon or "nan")
+                except ValueError:
+                    lat, lon = float("nan"), float("nan")
+                if not is_in_state(state, lat, lon):
+                    self.issue(
+                        "geolocation", "geolocation_coordinates",
+                        f"{raw_lat or ''},{raw_lon or ''}", "excluded_coordinates",
+                    )
                     continue
                 yield (geo_id, lat, lon, (row["geolocation_city"] or "").strip())
 
@@ -164,9 +176,15 @@ class OlistLoader:
             "FROM fact_geolocation_observation ORDER BY geography_id"
         )
         centers = {}
+        states = {geo_id: state for (_, state), geo_id in geography_ids.items()}
         for geo_id, points_at_zip in groupby(points, key=lambda point: point[0]):
-            latitudes, longitudes = zip(*((lat, lon) for _, lat, lon in points_at_zip))
-            centers[geo_id] = (median(latitudes), median(longitudes))
+            observations_at_zip = [(lat, lon) for _, lat, lon in points_at_zip]
+            latitudes, longitudes = zip(*observations_at_zip)
+            center = (median(latitudes), median(longitudes))
+            if not is_in_state(states[geo_id], *center):
+                self.counts["geolocation", "median_replaced_with_observation"] += 1
+                center = min(observations_at_zip, key=lambda point: (distance_km(center, point), point))
+            centers[geo_id] = center
         self.db.executemany(
             "UPDATE dim_geography SET latitude = ?, longitude = ? WHERE geography_id = ?",
             ((lat, lon, geo_id) for geo_id, (lat, lon) in centers.items()),
