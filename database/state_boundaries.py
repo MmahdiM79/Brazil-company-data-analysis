@@ -1,15 +1,18 @@
-from collections import defaultdict
 import json
+from collections import defaultdict
 from math import floor, isfinite
 from pathlib import Path
 
-
-STATE_CODES = dict(zip(
-    "11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53".split(),
-    "RO AC AM RR PA AP TO MA PI CE RN PB PE AL SE BA MG ES RJ SP PR SC RS MS MT GO DF".split(),
-    strict=True,
-))
-BOUNDARY_PATH = Path(__file__).resolve().parent / "enrichment" / "ibge_state_boundaries.geojson"
+STATE_CODES = dict(
+    zip(
+        "11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53".split(),
+        "RO AC AM RR PA AP TO MA PI CE RN PB PE AL SE BA MG ES RJ SP PR SC RS MS MT GO DF".split(),
+        strict=True,
+    )
+)
+BOUNDARY_PATH = (
+    Path(__file__).resolve().parent / "enrichment" / "ibge_state_boundaries.geojson"
+)
 BOUNDARY_TOLERANCE = 1e-9
 BANDS_PER_DEGREE = 10
 
@@ -44,7 +47,9 @@ class Ring:
             if y_start == y_end:
                 if (
                     abs(latitude - y_start) <= tolerance
-                    and min(x_start, x_end) - tolerance <= longitude <= max(x_start, x_end) + tolerance
+                    and min(x_start, x_end) - tolerance
+                    <= longitude
+                    <= max(x_start, x_end) + tolerance
                 ):
                     return None
             elif y_start - tolerance <= latitude <= y_end + tolerance:
@@ -65,7 +70,10 @@ class StateBoundaries:
             geometry = feature["geometry"]
             coordinates = geometry["coordinates"]
             polygons = [coordinates] if geometry["type"] == "Polygon" else coordinates
-            if geometry["type"] not in {"Polygon", "MultiPolygon"} or state in self.polygons:
+            if (
+                geometry["type"] not in {"Polygon", "MultiPolygon"}
+                or state in self.polygons
+            ):
                 raise ValueError(f"Unexpected IBGE geometry for {state}")
             self.polygons[state] = [
                 (Ring(exterior), [Ring(hole) for hole in holes])
