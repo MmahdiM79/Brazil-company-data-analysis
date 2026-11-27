@@ -186,7 +186,10 @@ WITH item_totals AS (
 )
 SELECT o.order_id, d.order_status, o.customer_id, c.customer_unique_id, o.purchase_date,
        o.purchased_at, o.estimated_delivery_at, o.delivered_at,
-       o.delivery_date > o.estimated_delivery_date AS is_late_delivery,
+       CASE WHEN o.delivery_date >= o.purchase_date
+                   AND o.estimated_delivery_date >= o.purchase_date
+            THEN o.delivery_date > o.estimated_delivery_date
+       END AS is_late_delivery,
        coalesce(i.item_count, 0) AS item_count, i.item_price_cents, i.freight_cents,
        coalesce(p.payment_count, 0) AS payment_count, p.payment_amount_cents, p.has_voucher_payment,
        coalesce(r.review_count, 0) AS review_count, r.average_review_score
