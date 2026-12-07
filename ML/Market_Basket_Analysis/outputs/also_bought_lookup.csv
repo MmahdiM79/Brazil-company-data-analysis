@@ -1,0 +1,25 @@
+if_bought,recommend
+art,['furniture_decor']
+audio,['watches_gifts']
+baby,"['toys', 'cool_stuff']"
+bed_bath_table,['home_confort']
+computers_accessories,['garden_tools']
+construction_tools_construction,"['garden_tools', 'auto']"
+construction_tools_lights,"['furniture_decor', 'sports_leisure']"
+cool_stuff,['baby']
+drinks,['health_beauty']
+electronics,['computers_accessories']
+fashion_bags_accessories,['baby']
+food,['health_beauty']
+furniture_living_room,"['office_furniture', 'furniture_decor']"
+health_beauty,"['perfumery', 'sports_leisure']"
+home_confort,['bed_bath_table']
+home_construction,"['furniture_decor', 'garden_tools']"
+luggage_accessories,['stationery']
+office_furniture,['furniture_living_room']
+perfumery,['health_beauty']
+sports_leisure,['health_beauty']
+stationery,"['luggage_accessories', 'toys']"
+telephony,"['computers_accessories', 'cool_stuff']"
+toys,['baby']
+watches_gifts,['audio']
