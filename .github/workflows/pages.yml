@@ -1,0 +1,61 @@
+name: Publish presentation
+
+on:
+  public:
+  push:
+    branches: [master]
+    paths:
+      - 'presentation/**'
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: presentation-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'MmahdiM79/Brazil-company-data-analysis' && github.ref == 'refs/heads/master' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Enable Pages if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_SETUP_TOKEN: ${{ secrets.PAGES_SETUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' > "$RUNNER_TEMP/pages-mode"; then
+            if [[ "$(cat "$RUNNER_TEMP/pages-mode")" != "workflow" ]]; then
+              echo "::error::Select GitHub Actions as the Pages publishing source."
+              exit 1
+            fi
+          elif [[ -n "$PAGES_SETUP_TOKEN" ]]; then
+            GH_TOKEN="$PAGES_SETUP_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow > /dev/null
+          else
+            echo "::error::Pages must be configured before publication or PAGES_SETUP_TOKEN must be set."
+            exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Stage presentation only
+        run: |
+          install -D -m 644 presentation/index.html "$RUNNER_TEMP/presentation/index.html"
+          install -m 644 presentation/vazir_ofl.txt "$RUNNER_TEMP/presentation/vazir_ofl.txt"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/presentation
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
