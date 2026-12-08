@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10194c">
+  <title>تحلیل فروشگاه Olist</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #10194c;
+      --blue: #3349db;
+      --paper: #f4f6ff;
+      --lime: #dce876;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--ink);
+    }
+
+    main { width: min(100%, 177.78dvh); }
+    .slide {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      align-items: center;
+      aspect-ratio: 16 / 9;
+      padding: 6% 7% 9%;
+      background: var(--paper);
+    }
+
+    .slide[hidden], nav[hidden] { display: none; }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -35% auto auto -22%;
+      width: 52%;
+      aspect-ratio: 1;
+      border: clamp(24px, 5vw, 82px) solid #dfe5ff;
+      border-radius: 50%;
+    }
+
+    .cover, .closing {
+      color: white;
+      background: var(--blue);
+    }
+
+    .cover::after, .closing::after { width: 43%; border-color: var(--lime); }
+    .closing::after { inset: auto auto -55% -17%; }
+    .slide > div { max-width: 77%; }
+
+    h1, h2 {
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 6.3rem);
+      line-height: 1.18;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: clamp(3rem, 9.5vw, 10rem); }
+    p {
+      margin: .9em 0 0;
+      font-size: clamp(1rem, 2.4vw, 2.25rem);
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .database { grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); gap: 5%; }
+    .database > div { max-width: none; }
+    .database img { display: block; width: 100%; height: auto; }
+    html.js .slide:not([hidden]) { animation: reveal 220ms ease-out; }
+    @keyframes reveal { from { opacity: .68; } to { opacity: 1; } }
+
+    nav {
+      position: fixed;
+      z-index: 1;
+      inset: auto 0 max(.75rem, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      width: fit-content;
+      margin-inline: auto;
+      padding: .3rem;
+      border-radius: 2rem;
+      background: var(--ink);
+      color: white;
+    }
+
+    button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      border: 0;
+      border-radius: 2rem;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { background: #ffffff29; }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+    output { font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: center; }
+
+    @media (max-aspect-ratio: 4/5) {
+      main { align-self: stretch; }
+      .slide { min-height: 100dvh; padding: 10% 7% 5rem; aspect-ratio: auto; }
+      .slide > div { max-width: none; }
+      .database { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.4rem; }
+      .slide::after { opacity: .25; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.js .slide:not([hidden]) { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="ارائهٔ پروژهٔ Olist">
+    <section class="slide cover" id="olist" aria-labelledby="olist-title">
+      <div>
+        <h1 id="olist-title"><bdi lang="en">Olist</bdi></h1>
+        <p>داده‌های فروشگاه آنلاین برزیلی دربارهٔ خرید و تحویل سفارش‌ها چه می‌گویند؟</p>
+      </div>
+    </section>
+    <section class="slide database" id="database" aria-labelledby="database-title">
+      <div>
+        <h2 id="database-title">دیتابیس</h2>
+        <p>از فایل‌های خام تا مدل ستاره‌ای در <bdi lang="en">SQLite</bdi></p>
+      </div>
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4NDAgNDcwIiB3aWR0aD0iODQwIiBoZWlnaHQ9IjQ3MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2NyaXB0aW9uIj4KICA8dGl0bGUgaWQ9InRpdGxlIj5PcmRlci1pdGVtIHN0YXIgc2NoZW1hPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzY3JpcHRpb24iPlRoZSBmYWN0X29yZGVyX2l0ZW0gdGFibGUgbGlua3MgdG8gc2l4IGRpbWVuc2lvbnMuIE9yZGVyLCBjdXN0b21lciwgc2VsbGVyLCBhbmQgcHJvZHVjdCBlYWNoIGhhdmUgb25lIGZvcmVpZ24ga2V5LiBHZW9ncmFwaHkgaGFzIGJ1eWVyIGFuZCBzZWxsZXIgZm9yZWlnbiBrZXlzLiBEYXRlIGhhcyBwdXJjaGFzZSBhbmQgc2hpcHBpbmctbGltaXQgZm9yZWlnbiBrZXlzLjwvZGVzYz4KICA8c3R5bGU+CiAgICBzdmcgewogICAgICAtLWJhY2tncm91bmQ6ICNmNmY4ZmI7CiAgICAgIC0tZGltZW5zaW9uOiAjZmZmZmZmOwogICAgICAtLW91dGxpbmU6ICM2NDc3OGY7CiAgICAgIC0tdGl0bGU6ICMxNzI3NDI7CiAgICAgIC0ta2V5OiAjMzk1MTZmOwogICAgICAtLWxpbmU6ICM1Mjc5YTY7CiAgICAgIC0tZmFjdDogIzE3NDU4MzsKICAgICAgLS1mYWN0LXRpdGxlOiAjZmZmZmZmOwogICAgICAtLWZhY3Qta2V5OiAjZThmMWZmOwogICAgfQogICAgQG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTogZGFyaykgewogICAgICBzdmcgewogICAgICAgIC0tYmFja2dyb3VuZDogIzEwMTkyNjsKICAgICAgICAtLWRpbWVuc2lvbjogIzFhMjkzYjsKICAgICAgICAtLW91dGxpbmU6ICM4ZGEzYmU7CiAgICAgICAgLS10aXRsZTogI2VlZjVmZjsKICAgICAgICAtLWtleTogI2MxZDJlYTsKICAgICAgICAtLWxpbmU6ICM4ZWI3ZWU7CiAgICAgICAgLS1mYWN0OiAjYTljY2ZmOwogICAgICAgIC0tZmFjdC10aXRsZTogIzEzMjc0NjsKICAgICAgICAtLWZhY3Qta2V5OiAjMjAzYzYyOwogICAgICB9CiAgICB9CiAgICB0ZXh0IHsKICAgICAgdGV4dC1hbmNob3I6IG1pZGRsZTsKICAgICAgZm9udC1mYW1pbHk6IHVpLW1vbm9zcGFjZSwgU0ZNb25vLVJlZ3VsYXIsIENvbnNvbGFzLCAiTGliZXJhdGlvbiBNb25vIiwgbW9ub3NwYWNlOwogICAgfQogICAgLnNwb2tlIHsgZmlsbDogbm9uZTsgc3Ryb2tlOiB2YXIoLS1saW5lKTsgc3Ryb2tlLXdpZHRoOiAzOyBzdHJva2UtbGluZWNhcDogcm91bmQ7IH0KICAgIC5kaW1lbnNpb24geyBmaWxsOiB2YXIoLS1kaW1lbnNpb24pOyBzdHJva2U6IHZhcigtLW91dGxpbmUpOyBzdHJva2Utd2lkdGg6IDEuNTsgfQogICAgLnRhYmxlIHsgZmlsbDogdmFyKC0tdGl0bGUpOyBmb250LXNpemU6IDIwcHg7IGZvbnQtd2VpZ2h0OiA3MDA7IH0KICAgIC5rZXkgeyBmaWxsOiB2YXIoLS1rZXkpOyBmb250LXNpemU6IDE1cHg7IH0KICAgIC5mYWN0IHsgZmlsbDogdmFyKC0tZmFjdCk7IH0KICAgIC5mYWN0LXRhYmxlIHsgZmlsbDogdmFyKC0tZmFjdC10aXRsZSk7IGZvbnQtc2l6ZTogMjJweDsgZm9udC13ZWlnaHQ6IDcwMDsgfQogICAgLmZhY3Qta2V5IHsgZmlsbDogdmFyKC0tZmFjdC1rZXkpOyBmb250LXNpemU6IDE1cHg7IH0KICA8L3N0eWxlPgoKICA8cmVjdCB3aWR0aD0iODQwIiBoZWlnaHQ9IjQ3MCIgcng9IjIwIiBmaWxsPSJ2YXIoLS1iYWNrZ3JvdW5kKSIvPgogIDxwYXRoIGNsYXNzPSJzcG9rZSIgZD0iTTQyMCA5NCBWMTg1IE0yNTYgMTQzIEwzMDQgMjA3IE01ODQgMTQzIEw1MzYgMjA3IE0yNTYgMzI1IEwzMDQgMjYzIE01ODQgMzI1IEw1MzYgMjYzIE00MjAgMjgwIFYzNjgiLz4KCiAgPGc+CiAgICA8cmVjdCBjbGFzcz0iZGltZW5zaW9uIiB4PSIzMDQiIHk9IjE4IiB3aWR0aD0iMjMyIiBoZWlnaHQ9Ijc2IiByeD0iMTIiLz4KICAgIDx0ZXh0IGNsYXNzPSJ0YWJsZSIgeD0iNDIwIiB5PSI0OSI+ZGltX29yZGVyPC90ZXh0PgogICAgPHRleHQgY2xhc3M9ImtleSIgeD0iNDIwIiB5PSI3MyI+b3JkZXJfaWQ8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHJlY3QgY2xhc3M9ImRpbWVuc2lvbiIgeD0iNTg0IiB5PSI5OSIgd2lkdGg9IjIzMiIgaGVpZ2h0PSI4OCIgcng9IjEyIi8+CiAgICA8dGV4dCBjbGFzcz0idGFibGUiIHg9IjcwMCIgeT0iMTM4Ij5kaW1fY3VzdG9tZXI8L3RleHQ+CiAgICA8dGV4dCBjbGFzcz0ia2V5IiB4PSI3MDAiIHk9IjE2MyI+Y3VzdG9tZXJfaWQ8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHJlY3QgY2xhc3M9ImRpbWVuc2lvbiIgeD0iNTg0IiB5PSIyODEiIHdpZHRoPSIyMzIiIGhlaWdodD0iODgiIHJ4PSIxMiIvPgogICAgPHRleHQgY2xhc3M9InRhYmxlIiB4PSI3MDAiIHk9IjMyMCI+ZGltX3Byb2R1Y3Q8L3RleHQ+CiAgICA8dGV4dCBjbGFzcz0ia2V5IiB4PSI3MDAiIHk9IjM0NSI+cHJvZHVjdF9pZDwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8cmVjdCBjbGFzcz0iZGltZW5zaW9uIiB4PSIzMDQiIHk9IjM2OCIgd2lkdGg9IjIzMiIgaGVpZ2h0PSI4NCIgcng9IjEyIi8+CiAgICA8dGV4dCBjbGFzcz0idGFibGUiIHg9IjQyMCIgeT0iMzk3Ij5kaW1fZGF0ZTwvdGV4dD4KICAgIDx0ZXh0IGNsYXNzPSJrZXkiIHg9IjQyMCIgeT0iNDIxIj5wdXJjaGFzZV9kYXRlPC90ZXh0PgogICAgPHRleHQgY2xhc3M9ImtleSIgeD0iNDIwIiB5PSI0NDAiPnNoaXBwaW5nX2xpbWl0X2RhdGU8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHJlY3QgY2xhc3M9ImRpbWVuc2lvbiIgeD0iMjQiIHk9IjI4MSIgd2lkdGg9IjIzMiIgaGVpZ2h0PSI4OCIgcng9IjEyIi8+CiAgICA8dGV4dCBjbGFzcz0idGFibGUiIHg9IjE0MCIgeT0iMzIwIj5kaW1fc2VsbGVyPC90ZXh0PgogICAgPHRleHQgY2xhc3M9ImtleSIgeD0iMTQwIiB5PSIzNDUiPnNlbGxlcl9pZDwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8cmVjdCBjbGFzcz0iZGltZW5zaW9uIiB4PSIyNCIgeT0iOTkiIHdpZHRoPSIyMzIiIGhlaWdodD0iODgiIHJ4PSIxMiIvPgogICAgPHRleHQgY2xhc3M9InRhYmxlIiB4PSIxNDAiIHk9IjEyOSI+ZGltX2dlb2dyYXBoeTwvdGV4dD4KICAgIDx0ZXh0IGNsYXNzPSJrZXkiIHg9IjE0MCIgeT0iMTU1Ij5jdXN0b21lcl9nZW9ncmFwaHlfaWQ8L3RleHQ+CiAgICA8dGV4dCBjbGFzcz0ia2V5IiB4PSIxNDAiIHk9IjE3NSI+c2VsbGVyX2dlb2dyYXBoeV9pZDwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8cmVjdCBjbGFzcz0iZmFjdCIgeD0iMzA0IiB5PSIxODUiIHdpZHRoPSIyMzIiIGhlaWdodD0iOTUiIHJ4PSIxNSIvPgogICAgPHRleHQgY2xhc3M9ImZhY3QtdGFibGUiIHg9IjQyMCIgeT0iMjI2Ij5mYWN0X29yZGVyX2l0ZW08L3RleHQ+CiAgICA8dGV4dCBjbGFzcz0iZmFjdC1rZXkiIHg9IjQyMCIgeT0iMjUzIj4ob3JkZXJfaWQsIGl0ZW1fbnVtYmVyKTwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" width="840" height="470" alt="جدول اقلام سفارش در مرکز مدل ستاره‌ای قرار دارد و به شش بُعد متصل است.">
+    </section>
+    <section class="slide" id="analysis" aria-labelledby="analysis-title">
+      <div>
+        <h2 id="analysis-title">تحلیل اکتشافی و آماری</h2>
+        <p>از الگوهای سفارش تا آزمون رابطهٔ زمان تحویل و امتیاز مشتری</p>
+      </div>
+    </section>
+    <section class="slide" id="machine-learning" aria-labelledby="ml-title">
+      <div>
+        <h2 id="ml-title">یادگیری ماشین</h2>
+        <p>دسته‌بندی مشتریان، تحلیل نظرات و بررسی محصولاتی که با هم خریداری می‌شوند</p>
+      </div>
+    </section>
+    <section class="slide" id="dashboard" aria-labelledby="dashboard-title">
+      <div>
+        <h2 id="dashboard-title">داشبورد</h2>
+        <p>نمایش زنده در <bdi lang="en">Power BI</bdi></p>
+      </div>
+    </section>
+    <section class="slide closing" id="conclusion" aria-labelledby="conclusion-title">
+      <div>
+        <h2 id="conclusion-title">جمع‌بندی</h2>
+        <p>اگر بخواهیم تجربهٔ خرید را بهتر کنیم، از کدام بخش شروع می‌کنیم؟</p>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="جابه‌جایی بین اسلایدها" hidden>
+    <button id="previous" type="button" aria-label="اسلاید قبلی">→</button>
+    <output id="position" dir="ltr" aria-live="polite"></output>
+    <button id="next" type="button" aria-label="اسلاید بعدی">←</button>
+  </nav>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    const position = document.querySelector("#position");
+    let current = 0;
+
+    function displaySlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => { slide.hidden = i !== current; });
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      position.value = `${current + 1} / ${slides.length}`;
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < slides.length) {
+        displaySlide(index);
+        location.hash = slides[index].id;
+      }
+    }
+
+    function readHash() {
+      const index = slides.findIndex(slide => "#" + slide.id === location.hash);
+      displaySlide(index);
+    }
+
+    previous.addEventListener("click", () => goToSlide(current - 1));
+    next.addEventListener("click", () => goToSlide(current + 1));
+    window.addEventListener("hashchange", readHash);
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const targets = {
+        ArrowLeft: current + 1, ArrowRight: current - 1,
+        PageDown: current + 1, PageUp: current - 1,
+        Home: 0, End: slides.length - 1
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      goToSlide(targets[event.key]);
+    });
+
+    document.documentElement.classList.add("js");
+    readHash();
+    document.querySelector("nav").hidden = false;
+  </script>
+</body>
+</html>
