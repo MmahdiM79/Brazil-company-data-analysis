@@ -30,3 +30,11 @@ make check-db
 
 - [Warehouse schema and design](docs/database/design.md) describes table grains, joins, cleaning, and how to query the warehouse.
 - [Enrichment data collection](docs/database/enrichment.md) covers the official sources, snapshot reproduction, and matching rules.
+
+## Project presentation
+
+Open [the HTML presentation](presentation/index.html) in a browser. Use the on-screen arrows, arrow keys, Page Up, or Page Down to change slides. The dashboard slide introduces the live Power BI demo.
+
+The Pages workflow publishes only the presentation from `master`. It runs when the repository becomes public and on later presentation updates. Before changing visibility, merge the workflow into `master` and configure **Settings → Pages → Source → GitHub Actions** if the repository plan allows it. If the private repository cannot enable Pages, set the repository Actions secret `PAGES_SETUP_TOKEN` before making it public. Use a fine-grained token restricted to this repository with **Pages: write** and **Administration: write** that is valid at publication time. Once Pages is configured, later deployments use the workflow token.
+
+[Presentation on GitHub Pages](https://mmahdiM79.github.io/Brazil-company-data-analysis/)
